@@ -145,7 +145,8 @@ command_run_dirzctl(uint32_t *args)
     }
     d->r_stop = 0;
     deal_dirs(d,args[1], 1);
-    d->n_ticks = (uint32_t)(((double)args[2] / 1000000) * CONFIG_CLOCK_FREQ) / 2;
+    // integer us->ticks (avoids soft-float divide on FPU-less MCUs like F103)
+    d->n_ticks = timer_from_us(args[2]) / 2;
     d->r_steps = args[3] * 2;
     d->r_steps_fix = d->r_steps;
     d->time.waketime = timer_read_time() + d->n_ticks;

@@ -72,7 +72,8 @@ get_hx711s(struct hx711s* h)
 
     uint64_t now_tick = timer_read_time();
     now_tick += (now_tick < last_tick ? 0xFFFFFFFF : 0);
-    uint64_t now_inter_ms = (now_tick - last_tick) * 1000.0f / CONFIG_CLOCK_FREQ;
+    // integer ticks->ms (divide by compile-time const; no soft-float divide)
+    uint64_t now_inter_ms = (uint32_t)(now_tick - last_tick) / (CONFIG_CLOCK_FREQ / 1000);
 
     //if (is_data_valid == 0 || now_inter_ms >= 25)
     if (is_data_valid == 0)
