@@ -1,0 +1,10 @@
+# Keep the build context small and reproducible
+.git
+.github
+ci_build
+ci_cache
+out
+**/__pycache__
+**/*.pyc
+Dockerfile
+.dockerignore
