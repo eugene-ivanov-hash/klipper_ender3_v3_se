@@ -18,7 +18,7 @@ class RCTFilter:
         out_vals = []
         if len(vals) < 3:
             return vals
-        for i in range(len(vals) - 2):   
+        for i in range(len(vals) - 2):
             tmp = [math.fabs(vals[i]), math.fabs(vals[i + 1]), math.fabs(vals[i + 2])]
             index = tmp.index(min(tmp))
             out_vals.append(vals[index + i])
@@ -61,7 +61,7 @@ class Filter:
         self.lft_k1_oft = config.getfloat('lft_k1_oft', default=0.8, minval=0., maxval=1.)
         self.lft_k1_cal = config.getfloat('lft_k1_cal', default=0.8, minval=0., maxval=1.)
         pass
-    
+
     def get_tft(self):
         return RCTFilter()
 

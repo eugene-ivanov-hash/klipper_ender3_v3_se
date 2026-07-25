@@ -42,7 +42,7 @@ class HX711S:
         self.gcode.register_command('READ_HX711', self.cmd_READ_HX711, desc=self.cmd_READ_HX711_help)
         self.pi_count = int(0)
         self.show_msg = False
-        self.filter = None 
+        self.filter = None
         self.query_cmd = None
         self.mcu_freq = 72000000
         self.last_send_heart = 0.
@@ -52,7 +52,7 @@ class HX711S:
 
     def _build_config(self):
         self.mcu.add_config_cmd("config_hx711s oid=%d hx711_count=%d" % (self.oid, self.s_count))
-        pins = self.printer.lookup_object("pins") 
+        pins = self.printer.lookup_object("pins")
         for i in range(self.s_count):
             clk_pin_params = pins.lookup_pin(self.s_clk_pin[i])
             sdo_pin_params = pins.lookup_pin(self.s_sdo_pin[i])
@@ -162,7 +162,7 @@ class HX711S:
             vals = self.get_vals()
             if len(vals[0]) < cnt:
                 raise self.printer.command_error("""{"code":"key503", "msg":"z-Touch::read_base: Can not read z-Touch data."}""")
-                
+
             for j in range(self.s_count):
                 del vals[j][0:int(len(vals[j]) / 2)]
             for j in range(self.s_count):
@@ -194,7 +194,7 @@ class HX711S:
     cmd_READ_HX711_help = "Read hx711s vals"
 
     def cmd_READ_HX711(self, gcmd):
-        cnt = gcmd.get_int('C', 1, minval=1, maxval=9999) 
+        cnt = gcmd.get_int('C', 1, minval=1, maxval=9999)
         self.query_start(cnt, cnt, False, False, False)
         self.delay_s(1.)
         self.base_avgs = [0, 0, 0, 0]

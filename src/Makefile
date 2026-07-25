@@ -1,8 +1,14 @@
 # Main code build rules
 
 src-y += sched.c command.c basecmd.c debugcmds.c
+src-$(CONFIG_SERIAL_BRIDGE) += serial_bridge.c
 src-$(CONFIG_HAVE_GPIO) += initial_pins.c gpiocmds.c stepper.c endstop.c \
-    trsync.c dirzctl.c hx711s.c
+    trsync.c
+# E3V3SE printer-specific MCU code (Creality load cell / direct Z control).
+# Only used on the printer's STM32F103/GD32F303 board; gating it to that MCU
+# family keeps mainline's small test targets (ar100, AVR, Cortex-M0 STM32F0/G0)
+# from overflowing flash or pulling in soft-divide routines.
+src-$(CONFIG_MACH_STM32F103) += dirzctl.c hx711s.c
 src-$(CONFIG_WANT_ADC) += adccmds.c
 src-$(CONFIG_WANT_SPI) += spicmds.c
 src-$(CONFIG_WANT_I2C) += i2ccmds.c
