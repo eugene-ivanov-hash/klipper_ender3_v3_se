@@ -17,11 +17,15 @@ jobs:
     steps:
       - uses: actions/checkout@v5
         with:
-          fetch-depth: 0   # need tags for `git describe`
+          fetch-depth: 0      # full history for `git describe`
+          fetch-tags: true    # checkout does not fetch tags otherwise
 
       - name: Compute image version
         id: ver
-        run: echo "version=$(git describe --tags)-e3v3se" >> "$GITHUB_OUTPUT"
+        run: |
+          v=$(git describe --tags 2>/dev/null || true)
+          [ -z "$v" ] && v="0.0.0-$(git rev-parse --short HEAD)"
+          echo "version=${v}-e3v3se" >> "$GITHUB_OUTPUT"
 
       - uses: docker/setup-buildx-action@v3
 
