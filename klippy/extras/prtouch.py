@@ -153,11 +153,11 @@ class PRTouchZOffsetWrapper:
             self._pnt_tri_msg(arg_index, 'Tri by out max_hold!', fit_vals)
             return True
         if len(fit_vals) != self.cfg.pi_count:
-            return False           
+            return False
         for i in range(1, self.cfg.pi_count - 1):
             if fit_vals_t[i] >= max_hold and fit_vals_t[i - 1] < (max_hold / 2) and fit_vals_t[i + 1] < (max_hold / 2):
                 fit_vals_t[i] = fit_vals_t[i - 1]
-        
+
         vals_p = [x for x in fit_vals_t]
         max_val = max(vals_p)
         min_val = min(vals_p)
@@ -202,14 +202,14 @@ class PRTouchZOffsetWrapper:
         # self.obj.gcode.run_script_from_command('SET_PIN PIN=fan2 VALUE=%d' % (fan_spd))
         if wait:
             while self.ck_sys_sta() and abs(self.obj.heater_hot.target_temp - self.obj.heater_hot.smoothed_temp) > err and self.obj.heater_hot.target_temp > 0:
-                self.obj.hx711s.delay_s(0.100) 
+                self.obj.hx711s.delay_s(0.100)
         pass
 
     def _set_bed_temps(self, temp, wait=False, err=5):
-        self.obj.pheaters.set_temperature(self.obj.heater_bed, temp, False)           
+        self.obj.pheaters.set_temperature(self.obj.heater_bed, temp, False)
         if wait:
             while self.ck_sys_sta() and abs(self.obj.heater_bed.target_temp - self.obj.heater_bed.smoothed_temp) > err and self.obj.heater_bed.target_temp > 0:
-                self.obj.hx711s.delay_s(0.100)          
+                self.obj.hx711s.delay_s(0.100)
         pass
 
     def _calc_mean(self, positions):
@@ -244,7 +244,7 @@ class PRTouchZOffsetWrapper:
         o_mm = 0
         rdy_pos_z = rdy_pos[2]
         now_pos = self.obj.toolhead.get_position()
-        self._move(now_pos[:2] + [rdy_pos[2]], self.cfg.g29_rdy_speed)        
+        self._move(now_pos[:2] + [rdy_pos[2]], self.cfg.g29_rdy_speed)
         self._move(rdy_pos, self.cfg.g29_xy_speed)
         for i in range(max_times):
             o_index0, o_mm0, deal_sta = self.probe_by_step(rdy_pos[:2] + [rdy_pos_z], speed_mm, min_dis_mm, min_hold, max_hold, True)
@@ -258,23 +258,23 @@ class PRTouchZOffsetWrapper:
             self.val.re_probe_cnt += 1
             self.pnt_msg('***_probe_times must be reprobe= o_mm0=%.2f, o_mm1=%.2f' % (o_mm0, o_mm1))
         return o_mm
-    
+
     def clear_nozzle(self, hot_min_temp, hot_max_temp, bed_max_temp, min_hold, max_hold):
         min_x, min_y = self.cfg.clr_noz_start_x, self.cfg.clr_noz_start_y
         max_x, max_y = self.cfg.clr_noz_start_x + self.cfg.clr_noz_len_x, self.cfg.clr_noz_start_y + self.cfg.clr_noz_len_y
         self._set_bed_temps(temp=bed_max_temp, wait=False)
         self._set_hot_temps(temp=hot_min_temp, fan_spd=0, wait=False, err=10)
         self._ck_g28ed(False)
-        random.seed(time.time())  
+        random.seed(time.time())
         cur_pos = self.obj.toolhead.get_position()
         src_pos = [min_x, min_y, self.cfg.bed_max_err + 1, cur_pos[3]]
         end_pos = [max_x, max_y, src_pos[2], src_pos[3]]
-        self._set_hot_temps(temp=hot_min_temp, fan_spd=0, wait=True, err=10)   
+        self._set_hot_temps(temp=hot_min_temp, fan_spd=0, wait=True, err=10)
         src_pos[2] = self._probe_times(3, [src_pos[0], src_pos[1], src_pos[2]], self.cfg.probe_speed, 10, 0.2, min_hold, max_hold)
         self._set_hot_temps(temp=hot_min_temp + 40, fan_spd=0, wait=False, err=10)
-        end_pos[2] = self._probe_times(3, [end_pos[0], end_pos[1], end_pos[2]], self.cfg.probe_speed, 10, 0.2, min_hold, max_hold)     
-        self._move(src_pos[:2] + [self.cfg.bed_max_err + 1], self.cfg.g29_xy_speed) 
-        self._move(src_pos[:2] + [src_pos[2] + 0.1], self.cfg.g29_rdy_speed) 
+        end_pos[2] = self._probe_times(3, [end_pos[0], end_pos[1], end_pos[2]], self.cfg.probe_speed, 10, 0.2, min_hold, max_hold)
+        self._move(src_pos[:2] + [self.cfg.bed_max_err + 1], self.cfg.g29_xy_speed)
+        self._move(src_pos[:2] + [src_pos[2] + 0.1], self.cfg.g29_rdy_speed)
         self._set_hot_temps(temp=hot_max_temp, fan_spd=0, wait=True, err=10)
         self._set_hot_temps(temp=hot_min_temp, fan_spd=0, wait=False)
         # retract filament
@@ -285,7 +285,7 @@ class PRTouchZOffsetWrapper:
         self._move(end_pos[:2] + [end_pos[2] + self.cfg.pa_clr_down_mm], self.cfg.probe_speed)
         self._set_hot_temps(temp=hot_min_temp, fan_spd=255, wait=True, err=5)
         self._move([end_pos[0], end_pos[1] + 10, end_pos[2] + 10], self.cfg.probe_speed)
-        self._set_hot_temps(temp=hot_min_temp, fan_spd=0, wait=False) 
+        self._set_hot_temps(temp=hot_min_temp, fan_spd=0, wait=False)
         self._set_bed_temps(temp=bed_max_temp, wait=True, err=5)
 
         self._move(self.val.home_xy + [10], self.cfg.g29_xy_speed)
@@ -300,7 +300,7 @@ class PRTouchZOffsetWrapper:
     def _cal_min_z(self, start_z, hx711_vals):
         hx711_params, hx711_start_tick = self.obj.hx711s.get_params()
         dirzctl_params, dirzctl_start_tick = self.obj.dirzctl.get_params()
-        if dirzctl_params is None or len(dirzctl_params) != 2:     
+        if dirzctl_params is None or len(dirzctl_params) != 2:
             raise self.obj.printer.command_error("""{"code":"key502", "msg":"probe_by_step: Can not recv stepper-z status."}""")
         if len(hx711_vals) < self.cfg.pi_count or len(hx711_params) < self.cfg.pi_count:
             up_all_cnt = dirzctl_params[0]['step'] - dirzctl_params[1]['step'] + 1
@@ -329,7 +329,7 @@ class PRTouchZOffsetWrapper:
         up_min_cnt = int((self.val.out_val_mm - dirzctl_params[1]['z']) / (self.obj.dirzctl.steppers[0].get_step_dist() * self.obj.dirzctl.step_base))
         up_all_cnt = dirzctl_params[0]['step'] - dirzctl_params[1]['step'] + 1
         limt_up_cnt = int(10 / (self.obj.dirzctl.steppers[0].get_step_dist() * self.obj.dirzctl.step_base))
-        up_min_cnt = up_min_cnt if up_min_cnt < limt_up_cnt else limt_up_cnt  
+        up_min_cnt = up_min_cnt if up_min_cnt < limt_up_cnt else limt_up_cnt
         up_all_cnt = up_all_cnt if up_all_cnt < limt_up_cnt else limt_up_cnt
         return (up_min_cnt if up_min_cnt >= 0 else 0), up_all_cnt, True
 
@@ -337,7 +337,7 @@ class PRTouchZOffsetWrapper:
         self.obj.hx711s.read_base(int(self.cfg.base_count / 2), max_hold)
         step_cnt = int(min_dis_mm / (self.obj.dirzctl.steppers[0].get_step_dist() * self.obj.dirzctl.step_base))
         step_us = int(((min_dis_mm / speed_mm) * 1000 * 1000) / step_cnt)
-        self.obj.hx711s.query_start(self.cfg.pi_count * 2, int(65535), del_dirty=True, show_msg=False, is_ck_con=True)        
+        self.obj.hx711s.query_start(self.cfg.pi_count * 2, int(65535), del_dirty=True, show_msg=False, is_ck_con=True)
         self.obj.dirzctl.check_and_run(0, int(step_us), int(step_cnt), wait_finish=False, is_ck_con=True)
         self.obj.hx711s.delay_s(0.015)
         self.pnt_msg('*********************************************************')
@@ -351,7 +351,7 @@ class PRTouchZOffsetWrapper:
                 continue
             unfit_vals, tmp_unfit_vals = self.obj.filter.cal_offset_by_vals(self.obj.hx711s.s_count, all_valss, self.obj.filter.lft_k1_oft, self.cfg.pi_count)
             fit_vals, tmp_fit_vals = self.obj.filter.cal_filter_by_vals(self.obj.hx711s.s_count, all_valss, self.obj.filter.hft_hz, self.obj.filter.lft_k1, self.cfg.pi_count)
-            
+
             for i in range(self.obj.hx711s.s_count):
                 if not self._check_trigger(i, tmp_fit_vals[i], tmp_unfit_vals[i], min_hold, max_hold):
                     continue

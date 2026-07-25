@@ -175,7 +175,7 @@ class PrinterData:
     def handle_ready(self):
         self.update_variable()
         self.get_additional_values()
- 
+
 
     def get_additional_values(self):
         toolhead = self.printer.lookup_object(
@@ -212,7 +212,7 @@ class PrinterData:
                                 "z_offset"
                             ]
                         )
-    
+
     def ishomed(self):
         if (
             self.current_position.home_x
@@ -260,9 +260,9 @@ class PrinterData:
                 if len(path) == self.subdirIndex + 1:
                     self.names.append(path[self.subdirIndex])
                     self.fl.append(file)
-        
+
         return self.names
-    
+
     def selectFile(self, index):
         file = self.fl[index]
         if len(file.split('/')) == self.subdirIndex + 1:
@@ -416,24 +416,24 @@ class PrinterData:
 
     def preHeat(self, bedtemp, exttemp, toolnum=0):
         # these work but invoke a wait which hangs the screen until they finish.
-        # 		self.sendGCode('M140 S%s\nM190 S%s' % (bedtemp, bedtemp))
-        # 		self.sendGCode('M104 T%s S%s\nM109 T%s S%s' % (toolnum, exttemp, toolnum, exttemp))
+        #       self.sendGCode('M140 S%s\nM190 S%s' % (bedtemp, bedtemp))
+        #       self.sendGCode('M104 T%s S%s\nM109 T%s S%s' % (toolnum, exttemp, toolnum, exttemp))
         self.setBedTemp(bedtemp)
         self.setExtTemp(exttemp)
-    
+
     def bedIsHeating(self):
         bed = self.printer.lookup_object(
             "heater_bed").get_status(self.reactor.monotonic())
         return (int(bed["target"]) > int(bed["temperature"])) if bed else False
-         
+
     def nozzleIsHeating(self):
         extruder = self.printer.lookup_object(
             "extruder").get_status(self.reactor.monotonic())
         return (int(extruder["target"]) > int(extruder["temperature"])) if extruder else False
-    
+
     def openFile(self, file):
         self.selectedFile = file
-    
+
     def printSelectedFile(self):
         self.sendGCode('SDCARD_PRINT_FILE FILENAME="{}"'.format(str(self.selectedFile)))
 
@@ -446,7 +446,7 @@ class PrinterData:
             'filament_used': None,
             'thumbnail': None # Default to placeholder image
         }
-        
+
         try:
             with open(fileDir, 'r') as file:
                 executable_block_end = False
@@ -471,11 +471,11 @@ class PrinterData:
                             if match:
                                 filament_used_mm = float(match.group(1))
                                 self.metadata['filament_used'] = f"{round(filament_used_mm / 1000, 2)}m"
-                        
+
                     if "; EXECUTABLE_BLOCK_END" in line:
                         executable_block_end = True
 
-                            
+
         except FileNotFoundError:
             self.log(f"Unable to find file: {fileDir}")
 

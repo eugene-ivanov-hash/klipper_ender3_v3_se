@@ -659,7 +659,7 @@ class E3v3seDisplay:
             self.display_status = self.printer.lookup_object("display_status", default=None)
             if self.display_status is None and "M117" not in self.gcode.ready_gcode_handlers:
                 self.gcode.register_command("M117", self.cmd_M117)
-        except Exception as e: 
+        except Exception as e:
             self.error("Error registering M117: %s" % e)
 
     def handle_mcu_error(self):
@@ -669,7 +669,7 @@ class E3v3seDisplay:
         msg = gcmd.get_raw_command_parameters() or None
         if msg is not None:
             self.show_popup(msg)
-        
+
     def _reset_screen(self, eventtime):
         self.log("Reset")
         self.reactor.register_timer(
@@ -1252,7 +1252,7 @@ class E3v3seDisplay:
         encoder_state = self.get_encoder_state()
         if encoder_state == self.ENCODER_DIFF_NO:
             return
-        
+
         updated = False
         if encoder_state == self.ENCODER_DIFF_ENTER:
             self.Goto_MainMenu()
@@ -2863,7 +2863,7 @@ class E3v3seDisplay:
             self.icon_cancel_button,
             138,
             227
-        )          
+        )
 
     def Draw_Printing_Screen(self):
         # Tune
@@ -2969,7 +2969,7 @@ class E3v3seDisplay:
     def Draw_Print_Preview(self):
         self.Clear_Main_Window()
 
-        
+
 
         self.lcd.draw_string_centered(
             False,
@@ -3637,7 +3637,7 @@ class E3v3seDisplay:
                 self.HEADER_HEIGHT,
                 1
             )
-    
+
             self.lcd.draw_string(
                 False,
                 self.lcd.font_8x8,
@@ -3647,7 +3647,7 @@ class E3v3seDisplay:
                 WINDOW_Y,
                 "Step sizes:"
             )
-            
+
             # Draw footer
             self.lcd.draw_string_centered(
                 False,
@@ -3660,7 +3660,7 @@ class E3v3seDisplay:
                 self.lcd.screen_height - line_height * 2.0,
                 "Tap to toggle between steps"
             )
-            
+
             self.lcd.draw_string_centered(
                 False,
                 self.lcd.font_8x8,
@@ -3672,7 +3672,7 @@ class E3v3seDisplay:
                 self.lcd.screen_height - line_height,
                 "Long press to confirm"
             )
-            
+
         # Draw the individual steps in the selector
         step_count = len(self.MANUAL_PROBE_STEPS)
         box_margin = 5
@@ -3691,14 +3691,14 @@ class E3v3seDisplay:
                 box_x + box_width,
                 box_bottom
             )
-            
+
             if self.MANUAL_PROBE_STEPS[i] >= 0.1:
                 # Acount for both 1.0 and 0.1 steps
                 text = "%.1f" % self.MANUAL_PROBE_STEPS[i]
             else:
                 # Account for 0.05 step
                 text = "%.2f" % self.MANUAL_PROBE_STEPS[i]
-            
+
             self.lcd.draw_string_centered(
                 True,
                 self.lcd.font_8x8,
@@ -3710,7 +3710,7 @@ class E3v3seDisplay:
                 box_y + box_height / 2.0,
                 text
             )
-        
+
         # Draw the current offset
         line_count += 2
         if not draw_static_elements:
@@ -4062,8 +4062,8 @@ class E3v3seDisplay:
                     y,
                     line.strip()
                 )
-                y += line_height 
-            
+                y += line_height
+
             # Draw ok button
             y += padding
             self.lcd.draw_icon(True, self.selected_language, self.icon_confirm_button, 80, y)
